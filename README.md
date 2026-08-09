@@ -5,7 +5,9 @@ Solutions to individual hackajob.co assessment challenges. Each subdirectory is 
 ## Challenges
 
 - **[azure_2vms_1lb/](azure_2vms_1lb/README.md)** — provision an Azure Load Balancer (`hackajob-lb`) fronting two VMs (`hackajob-vm-1`, `hackajob-vm-2`) via `az` CLI, in a live monitored terminal against a real Azure account. Includes an idempotent, size-fallback-aware `create_lb.sh` and a confirm-before-delete `cleanup.sh`.
-- **[tic-tac-toe-react/](tic-tac-toe-react/README.md)** — interactive Tic-Tac-Toe built in React (16.12, classic JSX runtime, matching the IDE's `react-scripts 3.4.1` scaffold), graded on specific CSS classes in the DOM. Includes both a pure-logic test and a full render/interaction test against the real pinned React version.
+- **[gcloud_2vms_1lb/](gcloud_2vms_1lb/README.md)** — the GCP equivalent of the Azure challenge above: a Network Load Balancer (`hackajob-lb`, target pool + forwarding rule) fronting two `f1-micro` VMs (`hackajob-vm-1`, `hackajob-vm-2`) via `gcloud` CLI, against a real GCP account. Same idempotent `create_lb.sh` / confirm-before-delete `cleanup.sh` shape; unlike the Azure script, this one hasn't been run against a live project yet (see its README's "Known limitation").
+- **[tic-tac-toe-react/](tic-tac-toe-react/README.md)** — interactive Tic-Tac-Toe built in React (16.12, classic JSX runtime, matching the IDE's `react-scripts 3.4.1` scaffold), graded on specific CSS classes in the DOM. Includes both a pure-logic test and a full render/interaction test against the real pinned React version, plus a standalone CRA scaffold so it also runs outside the IDE.
+- **[python/](python/football_session.py)** — small, self-contained hackajob "Solution class" challenges that don't warrant their own subdirectory-with-README; `football_session.py` fetches a Premier League season JSON and sums a given team's goals for 2014/15.
 
 ## Origin
 
