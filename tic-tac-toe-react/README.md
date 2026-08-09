@@ -18,6 +18,7 @@ The scaffold's actual `src/` layout has **no `App.css`**: it's `App.js`, `index.
 
 - **`src/App.js`** — the whole game: board state, click handling, win/tie detection, reset. Named `App.js` (not `.jsx`) to match the scaffold exactly. Exports both `App` (default) and `calculateWinner` (named) — the latter so it's independently testable. Imports its styles from `./static/style/main.css`, matching the scaffold's real path.
 - **`src/static/style/main.css`** — layout only (3x3 grid, basic styling). Not required by the grading spec (which only checks classes), but makes it visually usable if you preview it.
+- **`src/index.js`**, **`public/index.html`**, **`package.json`** — the rest of the CRA scaffold (`ReactDOM.render(<App/>, ...)`, matching the confirmed hackajob IDE `index.js` exactly; a bare `<div id="root">`; pinned `react`/`react-dom`/`react-scripts` versions). Not part of the hackajob drop-in (the IDE already provides these) — added so this directory is a complete, runnable app for anyone cloning the public repo. See "Run locally" below.
 - **`verify/`** — a standalone render/interaction test run against the real React 16.12 classic runtime (not just the pure win-detection logic) — see `RESEARCH.md` for what it covers and how to re-run it.
 
 ## How to drop this into the hackajob IDE
@@ -27,6 +28,23 @@ The scaffold's actual `src/` layout has **no `App.css`**: it's `App.js`, `index.
 3. Restart the app via the Tasks panel (the IDE's own README calls out that a restart is needed after changes) and preview via **Preview Application**.
 
 `index.js` doesn't need any changes — it's the scaffold's existing entry point and already renders `<App />`.
+
+## Run locally (outside the hackajob IDE)
+
+```bash
+cd tic-tac-toe-react
+npm install
+npm start   # dev server at http://localhost:3000
+```
+
+**Node 17+**: `react-scripts 3.4.1` uses webpack 4, which calls into an MD4 hash routine OpenSSL 3 dropped support for — `npm start`/`npm run build` fail with `error:0308010C:digital envelope routines::unsupported` on any Node 17+ runtime (this is the same pinned-to-old-CRA tradeoff the hackajob IDE itself made; not something wrong with this code). Fix, either:
+
+```bash
+NODE_OPTIONS=--openssl-legacy-provider npm start
+NODE_OPTIONS=--openssl-legacy-provider npm run build
+```
+
+or use a Node 16.x runtime (`nvm install 16 && nvm use 16`) where the flag isn't needed.
 
 ## Why it satisfies the spec exactly
 
