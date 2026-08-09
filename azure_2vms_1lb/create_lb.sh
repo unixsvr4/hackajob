@@ -29,6 +29,22 @@ PROBE_NAME="hackajob-lb-probe"
 RULE_NAME="hackajob-lb-rule"
 PUBLIC_IP_NAME="hackajob-lb-ip"
 
+# 0. Confirm the CLI is installed and logged in before touching anything —
+#    every step below assumes a valid session; fail fast with a clear message
+#    instead of letting the first `az network ...` call die on a cryptic
+#    "Please run 'az login'" partway through.
+if ! command -v az &>/dev/null; then
+  echo "[error] az CLI not found on PATH — install it first, then re-run this script." >&2
+  exit 1
+fi
+
+if ! az account show &>/dev/null; then
+  echo "[error] not logged in to Azure — run 'az login' first (device-code flow, since this is a headless session), then re-run this script." >&2
+  exit 1
+fi
+
+echo "[ok] logged in as $(az account show --query user.name -o tsv) (subscription: $(az account show --query name -o tsv))"
+
 # 1. Resource group — one group holds everything, so cleanup is one command
 if az group show --name "$RESOURCE_GROUP" &>/dev/null; then
   echo "[skip] resource group $RESOURCE_GROUP already exists"

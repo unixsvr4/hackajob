@@ -8,12 +8,14 @@ Create a Load Balancer named `hackajob-lb` with two VMs, `hackajob-vm-1` and `ha
 
 That terminal is a separate, monitored remote session tied to your real Azure credentials. I don't have access to it and shouldn't fabricate having run cloud commands. `create_lb.sh` below is the verified, ready-to-paste command sequence — copy it into that terminal yourself, after `az login`.
 
+The scripts are plain bash + `az` CLI with no dependency on anything hackajob-specific, so they run the same way in any terminal that has the `az` CLI installed and a logged-in session — the hackajob terminal isn't a technical requirement, it's just where the challenge itself needs to happen (and either way, it's your real Azure account and real billing, wherever you run it).
+
 ## How to use `create_lb.sh`
 
-1. In the hackajob terminal: `az login` (as the prompt instructs — device-code flow since it's a headless session).
+1. `az login` first (device-code flow if it's a headless/remote session, browser flow otherwise). The script itself checks this up front — `az account show` — and exits with a clear message rather than failing partway through if you forget.
 2. Paste the contents of `create_lb.sh` in, section by section (or as a whole file if you can upload/paste it) — it's ordered so each resource exists before the next step references it. **Safe to re-run**: every step checks whether its resource already exists first (`[skip] ...` printed) rather than erroring, so if a prior run got partway through and failed (like the VM-size issue below), just run the whole script again — it picks up only what's still missing.
 3. Run the verification commands at the bottom to confirm the LB + both VMs exist and are correctly wired into the backend pool.
-4. **Delete everything within 5-10 minutes of finishing**, per the challenge's own instructions — run `cleanup.sh` in that same terminal. It lists what it's about to delete and requires you to type the resource group name to confirm before it deletes anything.
+4. **Delete everything within 5-10 minutes of finishing**, per the challenge's own instructions — run `cleanup.sh` (also checks `az login` up front) in that same terminal. It lists what it's about to delete and requires you to type the resource group name to confirm before it deletes anything.
 
 ## Why this shape (in case they ask you to explain it live)
 

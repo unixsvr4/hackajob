@@ -8,6 +8,16 @@ set -euo pipefail
 
 RESOURCE_GROUP="hackajob-rg"
 
+if ! command -v az &>/dev/null; then
+  echo "[error] az CLI not found on PATH — install it first, then re-run this script." >&2
+  exit 1
+fi
+
+if ! az account show &>/dev/null; then
+  echo "[error] not logged in to Azure — run 'az login' first, then re-run this script." >&2
+  exit 1
+fi
+
 echo "About to delete resource group '$RESOURCE_GROUP' and everything in it:"
 az group show --name "$RESOURCE_GROUP" --query "{name:name, location:location}" -o table
 az resource list --resource-group "$RESOURCE_GROUP" --query "[].{Name:name, Type:type}" -o table
