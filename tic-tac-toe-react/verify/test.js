@@ -19,10 +19,14 @@ const { act } = TestRenderer;
 const SRC_DIR = path.join(__dirname, "..", "src");
 const SOURCE_PATH = path.join(SRC_DIR, "App.js");
 // Compiled into __dirname (not SRC_DIR) so require("react") resolves against
-// this directory's node_modules; a stub App.css sits alongside it so the
-// compiled require("./App.css") resolves to a real (empty) file.
+// this directory's node_modules; a stub main.css sits alongside it (at the
+// same relative path App.js imports it from) so the compiled
+// require("./static/style/main.css") resolves to a real (empty) file —
+// require.extensions[".css"] below stubs out its *contents*, but Node still
+// needs the file to exist on disk to resolve the path in the first place.
 const COMPILED_PATH = path.join(__dirname, "App.compiled.cjs");
-const CSS_STUB_PATH = path.join(__dirname, "App.css");
+const CSS_STUB_DIR = path.join(__dirname, "static", "style");
+const CSS_STUB_PATH = path.join(CSS_STUB_DIR, "main.css");
 
 const result = babel.transformFileSync(SOURCE_PATH, {
   presets: [
@@ -31,6 +35,7 @@ const result = babel.transformFileSync(SOURCE_PATH, {
   ],
 });
 fs.writeFileSync(COMPILED_PATH, result.code);
+fs.mkdirSync(CSS_STUB_DIR, { recursive: true });
 fs.writeFileSync(CSS_STUB_PATH, "");
 
 let AppModule;
@@ -39,6 +44,8 @@ try {
 } finally {
   fs.unlinkSync(COMPILED_PATH);
   fs.unlinkSync(CSS_STUB_PATH);
+  fs.rmdirSync(CSS_STUB_DIR);
+  fs.rmdirSync(path.join(__dirname, "static"));
 }
 const App = AppModule.default;
 

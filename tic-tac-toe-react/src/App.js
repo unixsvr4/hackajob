@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import "./App.css";
+import "./static/style/main.css";
 
 const WINNING_LINES = [
   [0, 1, 2],

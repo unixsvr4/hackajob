@@ -12,19 +12,21 @@ Interactive Tic-Tac-Toe in React, graded purely on CSS classes present in the DO
 
 Project root is `app/`, containing `src/` and `package.json` at that level. `package.json` confirms: **React 16.12.0 + react-scripts 3.4.1** — old CRA, meaning the **classic JSX runtime** (no `react/jsx-runtime` auto-import like React 17+). Every file with JSX needs an explicit `import React from "react"` or it throws `ReferenceError: React is not defined` — `src/App.js` does this correctly.
 
+The scaffold's actual `src/` layout has **no `App.css`**: it's `App.js`, `index.js`, and a shared stylesheet at `src/static/style/main.css`. The original draft of this solution assumed a plain `App.css` sitting next to `App.js` (a common CRA default) — corrected once the real layout was confirmed.
+
 ## Files
 
-- **`src/App.js`** — the whole game: board state, click handling, win/tie detection, reset. Named `App.js` (not `.jsx`) to match the scaffold exactly. Exports both `App` (default) and `calculateWinner` (named) — the latter so it's independently testable.
-- **`src/App.css`** — layout only (3x3 grid, basic styling). Not required by the grading spec (which only checks classes), but makes it visually usable if you preview it.
+- **`src/App.js`** — the whole game: board state, click handling, win/tie detection, reset. Named `App.js` (not `.jsx`) to match the scaffold exactly. Exports both `App` (default) and `calculateWinner` (named) — the latter so it's independently testable. Imports its styles from `./static/style/main.css`, matching the scaffold's real path.
+- **`src/static/style/main.css`** — layout only (3x3 grid, basic styling). Not required by the grading spec (which only checks classes), but makes it visually usable if you preview it.
 - **`verify/`** — a standalone render/interaction test run against the real React 16.12 classic runtime (not just the pure win-detection logic) — see `RESEARCH.md` for what it covers and how to re-run it.
 
 ## How to drop this into the hackajob IDE
 
 1. Open `app/src/App.js` and replace its contents with this directory's `src/App.js`.
-2. Copy this directory's `src/App.css` into `app/src/App.css` (same filename the component's `import "./App.css"` expects).
+2. Append this directory's `src/static/style/main.css` contents into `app/src/static/style/main.css` (the scaffold's existing shared stylesheet — don't overwrite whatever's already there, just add the `.game`/`.status`/`.board`/`.square`/`.reset` rules).
 3. Restart the app via the Tasks panel (the IDE's own README calls out that a restart is needed after changes) and preview via **Preview Application**.
 
-No other changes needed — `App.js`/`App.css` are drop-in replacements for what the scaffold already has at those exact paths.
+`index.js` doesn't need any changes — it's the scaffold's existing entry point and already renders `<App />`.
 
 ## Why it satisfies the spec exactly
 
