@@ -23,6 +23,13 @@ fi
 # the VNet/subnet, and the public IP.
 az group delete --name "$RESOURCE_GROUP" --yes --no-wait
 
-echo "Deletion requested (--no-wait). Poll status with:"
-echo "  az group exists --name $RESOURCE_GROUP"
-echo "It should print 'false' once deletion has finished."
+echo "Deletion requested (--no-wait). A group with a Load Balancer + NICs + VNet"
+echo "typically takes a few minutes (sometimes longer) to fully delete."
+echo "Waiting for '$RESOURCE_GROUP' to be gone..."
+
+until [[ "$(az group exists --name "$RESOURCE_GROUP")" == "false" ]]; do
+  echo "  still deleting..."
+  sleep 15
+done
+
+echo "'$RESOURCE_GROUP' fully deleted."
