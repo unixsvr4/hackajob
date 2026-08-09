@@ -1,0 +1,41 @@
+# Tic-Tac-Toe React — hackajob Challenge
+
+## Task
+
+Interactive Tic-Tac-Toe in React, graded purely on CSS classes present in the DOM:
+
+- 9 clickable elements with class `square`, each showing `X`/`O` once clicked
+- A `div` with class `status`, text exactly one of: `Next player: X`, `Next player: O`, `Winner: X`, `Winner: O`, `Tie`
+- A reset button with class `reset` that clears the board back to the start state
+
+## Confirmed IDE environment
+
+Project root is `app/`, containing `src/` and `package.json` at that level. `package.json` confirms: **React 16.12.0 + react-scripts 3.4.1** — old CRA, meaning the **classic JSX runtime** (no `react/jsx-runtime` auto-import like React 17+). Every file with JSX needs an explicit `import React from "react"` or it throws `ReferenceError: React is not defined` — `src/App.js` does this correctly.
+
+## Files
+
+- **`src/App.js`** — the whole game: board state, click handling, win/tie detection, reset. Named `App.js` (not `.jsx`) to match the scaffold exactly. Exports both `App` (default) and `calculateWinner` (named) — the latter so it's independently testable.
+- **`src/App.css`** — layout only (3x3 grid, basic styling). Not required by the grading spec (which only checks classes), but makes it visually usable if you preview it.
+- **`verify/`** — a standalone render/interaction test run against the real React 16.12 classic runtime (not just the pure win-detection logic) — see `RESEARCH.md` for what it covers and how to re-run it.
+
+## How to drop this into the hackajob IDE
+
+1. Open `app/src/App.js` and replace its contents with this directory's `src/App.js`.
+2. Copy this directory's `src/App.css` into `app/src/App.css` (same filename the component's `import "./App.css"` expects).
+3. Restart the app via the Tasks panel (the IDE's own README calls out that a restart is needed after changes) and preview via **Preview Application**.
+
+No other changes needed — `App.js`/`App.css` are drop-in replacements for what the scaffold already has at those exact paths.
+
+## Why it satisfies the spec exactly
+
+- Board renders via `squares.map(...)`, producing exactly 9 `<button className="square">` elements — no extra wrapper elements carry the `square` class, so the grader's class-based DOM check sees exactly 9.
+- `status` is computed as one string and rendered inside a single `<div className="status">` — text matches the 5 required strings verbatim (`Winner: X`, `Winner: O`, `Tie`, `Next player: X`, `Next player: O`).
+- Reset is a single `<button className="reset">` that resets both the `squares` array and `xIsNext` back to initial state — matches "resets all cell values" and also correctly resets whose turn it is (an easy detail to miss: resetting only the board without resetting `xIsNext` would make X always start except after an odd-length game).
+- Clicking an already-filled square, or clicking after a winner is decided, is a no-op (`if (squares[index] || winner) return;`) — prevents overwriting marks or continuing to play after the game ends, which the spec implies even though it isn't stated as an explicit requirement.
+
+## Verification
+
+Two layers, both passing — see `RESEARCH.md` for exact commands and the bug this caught:
+
+1. **`verify_winner_logic.mjs`** — pure win-detection logic, 6 cases (row/column/both diagonals/in-progress/tie), zero dependencies.
+2. **`verify/test.js`** — full render + click-interaction test against the actual React 16.12 classic-runtime setup the IDE uses, 14 checks (initial render, click alternation, mark placement, reset, win detection, post-win/post-fill no-ops, tie). This is what caught the missing `import React` bug before it ever reached the IDE.

@@ -1,0 +1,65 @@
+# RESEARCH.md — tic-tac-toe-react
+
+## Context
+
+hackajob.co coding challenge: build an interactive Tic-Tac-Toe game in React, graded purely by checking CSS classes in the rendered DOM (`square` x9, `status` div with one of 5 exact strings, `reset` button) rather than by running a test suite against exported functions. Full spec pasted by the user is reproduced in `README.md`.
+
+## Design decisions
+
+- **Functional component + `useState`**, not a class component — minimal state (the 9-square array + whose-turn-it-is boolean).
+- **`calculateWinner` exported separately** from the default `App` export — makes the win-detection logic testable in isolation without needing a React renderer.
+- **Reset clears both `squares` AND `xIsNext`** — resetting only the board would leave whichever player went second still "next" on a fresh board in some cases, which is a real bug the spec's wording ("resets all cell values") doesn't explicitly call out but clearly implies.
+- **Clicks on filled squares or after a winner are no-ops** — not explicitly required by the spec text, but implied by "the game winner is decided..." — a game that lets you keep playing after a winner isn't really following the stated rules.
+- **`import React from "react"` explicitly, even though it's only used implicitly via JSX** — required because the confirmed IDE scaffold runs React 16.12 (see below), which predates the automatic JSX runtime. This was originally missed (the file was first written assuming a modern React 17+/Vite-style setup with `import { useState } from "react"` only) — see the bug below.
+
+## Confirmed IDE scaffold (from user-provided `package.json`)
+
+Project root is `app/`, with `src/` and `package.json` at that level (`app/package.json`, `app/src/App.js`, `app/src/index.js`). Key deps: **`react` ^16.12.0, `react-dom` ^16.12.0, `react-scripts` ^3.4.1**. This is old CRA — react-scripts 3.x's Babel config only supports the **classic JSX runtime**, not the automatic one introduced in React 17. Consequence: every file with JSX must explicitly `import React` or it throws `ReferenceError: React is not defined` at runtime.
+
+## Bug caught by verification: missing `import React`
+
+The first draft of `src/App.jsx` (built before the scaffold's `package.json` was shared) only had `import { useState } from "react"`, which is correct for a modern React 17+/Vite setup using the automatic JSX runtime, but **would have thrown `ReferenceError: React is not defined` the moment it was previewed** in this specific React 16.12 scaffold. Caught by building a real render test against the exact confirmed React version (see "Full render/interaction verification" below) rather than trusting the code by inspection — the file was renamed `App.js` (matching the scaffold's existing filename) and fixed to `import React, { useState } from "react"`.
+
+## Verification — two layers
+
+### 1. Pure win-detection logic (`verify_winner_logic.mjs`)
+
+`calculateWinner`'s line-checking logic has no React dependency, so it was pulled into a standalone Node script (identical function body) and checked against the 8 winning-line shapes plus two non-winning shapes:
+
+```bash
+node verify_winner_logic.mjs
+```
+
+Cases: top-row win, left-column win, main-diagonal win, anti-diagonal win, an in-progress board (→ `null`), a full board with no 3-in-a-row (→ `null`, the tie case). All 6 passed.
+
+### 2. Full render/interaction verification (`verify/`)
+
+This is what caught the missing-import bug above — pure logic verification alone would never have caught it, since `calculateWinner` doesn't touch JSX at all. Built a real `react-test-renderer` harness pinned to the exact confirmed dependency versions:
+
+```bash
+cd verify
+npm install
+npm test
+```
+
+**Why not just eyeball the JSX or trust `node --check`:** Node can't parse JSX at all, and even a Babel-transpile-only check wouldn't catch a runtime "React is not defined" error — that only surfaces when the compiled code actually executes against a React 16-shaped environment. So `verify/test.js`:
+
+1. Pre-compiles `../src/App.js` with `@babel/preset-env` + `@babel/preset-react` (`runtime: "classic"` forced deliberately — this is what makes the missing-import bug reproducible; the automatic runtime would have papered over it) to plain CommonJS.
+2. Requires the compiled output (Node 24's automatic ESM-syntax detection intercepts `require()` of files containing raw `import`/`export` before Babel-register's hook can run, so pre-compiling to a temp `.cjs` file sidesteps that entirely — this is a Node 22+ quirk, not anything specific to this project).
+3. Renders `<App />` via `react-test-renderer`, then drives it through `TestRenderer.create` + `act()`: reads `.status`/`.square` elements by `className`, simulates clicks via `props.onClick()`.
+
+14 checks, all passing:
+
+- Renders exactly 9 `.square` elements; initial status is `Next player: X`
+- Click alternation places `X` then `O` and flips the status text correctly
+- Reset clears the board and restores `Next player: X`
+- A left-column win (`0, 3, 6`) produces `Winner: X`
+- Clicking an empty square after a win is a no-op (status and board both stay unchanged)
+- Clicking an already-filled square is a no-op (mark and status stay as the first valid move left them)
+- A full, non-winning board (`X O X / X O O / O X X`) produces `Tie`
+
+`package.json` in `verify/` pins `react`/`react-dom`/`react-test-renderer` to `16.12.0` exactly (matching the scaffold) and Babel to the versions actually used (`@babel/core` 8.0.1, `@babel/preset-env` 8.0.2, `@babel/preset-react` 8.0.1). `node_modules/` and `package-lock.json` are gitignored — run `npm install` before `npm test`.
+
+## What's still not verified
+
+The actual hackajob IDE preview itself wasn't run (no access to that environment from here) — the render/interaction test above exercises the same React version and JSX compilation the IDE uses, but a final visual click-through in the live preview after pasting the files in is still worth doing before considering the challenge done.

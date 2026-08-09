@@ -1,0 +1,16 @@
+{
+  "name": "tic-tac-toe-react-verify",
+  "private": true,
+  "description": "Standalone render/interaction test for ../src/App.js, pinned to the exact React version used by the hackajob IDE's scaffold (react-scripts 3.4.1 / React 16.12, classic JSX runtime).",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "react": "16.12.0",
+    "react-dom": "16.12.0",
+    "react-test-renderer": "16.12.0",
+    "@babel/core": "8.0.1",
+    "@babel/preset-env": "8.0.2",
+    "@babel/preset-react": "8.0.1"
+  }
+}
