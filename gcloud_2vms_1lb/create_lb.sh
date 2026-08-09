@@ -54,7 +54,30 @@ if [[ -z "$PROJECT" || "$PROJECT" == "(unset)" ]]; then
   exit 1
 fi
 
-echo "[ok] logged in as $(gcloud auth list --filter=status:ACTIVE --format='value(account)') (project: $PROJECT)"
+ACCOUNT="$(gcloud auth list --filter=status:ACTIVE --format='value(account)')"
+
+# Confirm this account actually has admin-level access on $PROJECT before
+# touching anything. A stale/wrong default project (e.g. a leftover project
+# from an earlier `gcloud init` run) passes every check above just fine but
+# then fails opaquely with PERMISSION_DENIED on the first API-enable call
+# below — hit live on 2026-08-09: `gcloud config get-value project` was
+# returning a project this account had no role on at all, while the
+# account's actual project (found via its project *number*, since the ID
+# gcloud config had cached was wrong) showed roles/owner.
+ROLES="$(gcloud projects get-iam-policy "$PROJECT" \
+  --flatten="bindings[].members" \
+  --filter="bindings.members:user:$ACCOUNT" \
+  --format="value(bindings.role)" 2>/dev/null)"
+
+if ! grep -qE '^roles/(owner|editor|serviceusage\.serviceUsageAdmin)$' <<<"$ROLES"; then
+  echo "[error] $ACCOUNT has no owner/editor/serviceusage-admin role on project '$PROJECT' (found: ${ROLES:-none})." >&2
+  echo "        This is usually the wrong default project, not a real permissions problem. List the projects" >&2
+  echo "        this account actually owns with 'gcloud projects list', then 'gcloud config set project <id>'" >&2
+  echo "        and re-run this script." >&2
+  exit 1
+fi
+
+echo "[ok] logged in as $ACCOUNT (project: $PROJECT)"
 
 # 1. Enable the Compute Engine API — idempotent, safe even if already enabled.
 gcloud services enable compute.googleapis.com --quiet
